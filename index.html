@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8B0000">
+<link rel="manifest" href="manifest.json">
+
+<title>Glühweinstand Kasse</title>
+
+<style>
+body{
+    margin:0;
+    padding:15px;
+    font-family:Arial,sans-serif;
+    background:#1f2937;
+    color:white;
+}
+
+h1{
+    text-align:center;
+}
+
+.item{
+    background:#374151;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:10px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+button{
+    width:70px;
+    height:55px;
+    border:none;
+    border-radius:10px;
+    font-size:24px;
+}
+
+.plus{
+    background:#16a34a;
+    color:white;
+}
+
+.minus{
+    background:#dc2626;
+    color:white;
+}
+
+.total{
+    position:sticky;
+    bottom:0;
+    background:black;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    font-size:30px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+.reset{
+    width:100%;
+    margin-top:10px;
+    height:60px;
+    background:#f59e0b;
+    font-size:22px;
+}
+
+.qty{
+    width:60px;
+    text-align:center;
+    line-height:55px;
+    font-size:24px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎄 Glühweinstand</h1>
+
+<div id="app"></div>
+
+<div class="total" id="total">
+Gesamt: 0,00 €
+</div>
+
+<button class="reset" onclick="resetOrder()">
+🗑 Neue Bestellung
+</button>
+
+<script>
+
+const items = [
+["🍷 Glühwein",4.5],
+["🥃 Glühwein mit Schuss",5.5],
+["☕ Kakao",4.5],
+["☕ Kakao mit Schuss",5.5],
+["🧃 Kinderpunsch",3.5],
+["🧃 Kinderpunsch + Schuss",4.5],
+["🍦 Sahne",0.5],
+["🏺 Pfand",2.0]
+];
+
+let qty = new Array(items.length).fill(0);
+
+function render(){
+
+let html="";
+let total=0;
+
+items.forEach((i,index)=>{
+
+total += qty[index]*i[1];
+
+html += `
+<div class="item">
+<div class="top">
+<span>${i[0]}</span>
+<span>${i[1].toFixed(2)} €</span>
+</div>
+
+<div class="buttons">
+<button class="minus" onclick="minus(${index})">-</button>
+<div class="qty">${qty[index]}</div>
+<button class="plus" onclick="plus(${index})">+</button>
+</div>
+</div>
+`;
+});
+
+document.getElementById("app").innerHTML=html;
+document.getElementById("total").innerHTML=
+"Gesamt: " + total.toFixed(2).replace(".",",") + " €";
+}
+
+function plus(i){
+qty[i]++;
+render();
+}
+
+function minus(i){
+if(qty[i]>0){
+qty[i]--;
+}
+render();
+}
+
+function resetOrder(){
+qty.fill(0);
+render();
+}
+
+render();
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>

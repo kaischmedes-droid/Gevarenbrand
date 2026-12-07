@@ -1,0 +1,10 @@
+Erstelle zwei PNG-Dateien:
+
+icon-192.png
+icon-512.png
+
+Motiv:
+
+🍷 roter Glühweinbecher
+🎄 Tannenzweig
+❄️ Schneeflocke
