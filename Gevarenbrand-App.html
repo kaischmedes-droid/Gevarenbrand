@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Glühweinstand Kasse</title>
+
+<style>
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#1f2937;
+    color:white;
+    margin:0;
+    padding:15px;
+}
+
+h1{
+    text-align:center;
+    color:#fbbf24;
+}
+
+.card{
+    background:#374151;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:12px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.name{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.price{
+    color:#d1d5db;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    margin-top:12px;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.plus{
+    background:#16a34a;
+    color:white;
+    width:70px;
+    height:60px;
+    font-size:30px;
+}
+
+.minus{
+    background:#dc2626;
+    color:white;
+    width:70px;
+    height:60px;
+    font-size:30px;
+}
+
+.qty{
+    width:60px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.totalBox{
+    position:sticky;
+    bottom:0;
+    background:#111827;
+    border-radius:15px;
+    padding:20px;
+    margin-top:20px;
+    text-align:center;
+}
+
+.total{
+    font-size:40px;
+    color:#fbbf24;
+    font-weight:bold;
+}
+
+.turnover{
+    font-size:18px;
+    margin-top:10px;
+}
+
+.actionBtn{
+    width:100%;
+    height:60px;
+    margin-top:10px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.reset{
+    background:#f59e0b;
+}
+
+.finish{
+    background:#2563eb;
+    color:white;
+}
+</style>
+</head>
+<body>
+
+<h1>🎄 Glühweinstand Kasse</h1>
+
+<div id="products"></div>
+
+<div class="totalBox">
+    <div>Aktuelle Bestellung</div>
+    <div class="total" id="total">0,00 €</div>
+
+    <div class="turnover">
+        Tagesumsatz: <span id="turnover">0,00 €</span>
+    </div>
+
+    <button class="actionBtn finish" onclick="abschliessen()">
+        ✅ Bestellung abschließen
+    </button>
+
+    <button class="actionBtn reset" onclick="resetOrder()">
+        🗑 Bestellung löschen
+    </button>
+</div>
+
+<script>
+
+const artikel = [
+["🍷 Glühwein",4.5],
+["🥃 Glühwein mit Schuss",5.5],
+["☕ Kakao",4.5],
+["☕ Kakao mit Schuss",5.5],
+["🧃 Kinderpunsch",3.5],
+["🧃 Kinderpunsch mit Schuss",4.5],
+["🍦 Sahne",0.5],
+["🏺 Pfand",2.0]
+];
+
+let mengen = new Array(artikel.length).fill(0);
+
+let tagesumsatz =
+parseFloat(localStorage.getItem("tagesumsatz") || "0");
+
+function render(){
+
+let html = "";
+let gesamt = 0;
+
+artikel.forEach((a,index)=>{
+
+let zeilenpreis = mengen[index] * a[1];
+gesamt += zeilenpreis;
+
+html += `
+<div class="card">
+
+<div class="row">
+<div>
+<div class="name">${a[0]}</div>
+<div class="price">${a[1].toFixed(2)} €</div>
+</div>
+
+<div style="font-size:22px;font-weight:bold;">
+${zeilenpreis.toFixed(2)} €
+</div>
+</div>
+
+<div class="controls">
+<button class="minus" onclick="minus(${index})">-</button>
+
+<div class="qty">${mengen[index]}</div>
+
+<button class="plus" onclick="plus(${index})">+</button>
+</div>
+
+</div>
+`;
+});
+
+document.getElementById("products").innerHTML = html;
+
+document.getElementById("total").innerHTML =
+gesamt.toFixed(2).replace(".",",") + " €";
+
+document.getElementById("turnover").innerHTML =
+tagesumsatz.toFixed(2).replace(".",",") + " €";
+}
+
+function plus(i){
+mengen[i]++;
+render();
+}
+
+function minus(i){
+if(mengen[i] > 0){
+mengen[i]--;
+}
+render();
+}
+
+function aktuelleSumme(){
+
+let summe = 0;
+
+for(let i=0;i<artikel.length;i++){
+summe += mengen[i] * artikel[i][1];
+}
+
+return summe;
+}
+
+function abschliessen(){
+
+let summe = aktuelleSumme();
+
+if(summe <= 0){
+return;
+}
+
+tagesumsatz += summe;
+
+localStorage.setItem(
+"tagesumsatz",
+tagesumsatz
+);
+
+mengen.fill(0);
+
+render();
+
+alert(
+"Bestellung abgeschlossen.\n\n" +
+"Betrag: " +
+summe.toFixed(2).replace(".",",") +
+" €"
+);
+}
+
+function resetOrder(){
+
+if(confirm("Bestellung löschen?")){
+mengen.fill(0);
+render();
+}
+}
+
+render();
+
+</script>
+
+</body>
+</html>
